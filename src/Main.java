@@ -103,10 +103,7 @@ public class Main {
         while (running) {
             showContacts();
 
-            IO.println("Ange kontaktens index för att ta bort den, eller 0 för att gå tillbaka: ");
-            IO.print("Val: ");
-            int index = scanner.nextInt();
-            scanner.nextLine();
+            int index = askChoice("Ange kontaktens index för att ta bort den, eller 0 för att gå tillbaka.");
 
             if (index == 0) {
                 running = false;
@@ -115,18 +112,8 @@ public class Main {
 
                 index--;
                 IO.println("Kontakten för " + contacts.get(index).getName() + " kommer tas bort.");
-                IO.println("1. Godkänn, 0. Avbryt");
-                IO.print("Val: ");
-                int choice = scanner.nextInt();
-                scanner.nextLine();
-//                if (choice == 1) {
-//                    contacts.remove(index);
-//                    IO.println("Kontakten är borttagen.");
-//                } else if (choice == 2) {
-//                    IO.println("Borttagning avbruten.");
-//                } else {
-//                    IO.println("Okänd kod. Borttagning avbruten.");
-//                }
+                int choice = askChoice("1. Godkänn, 0. Avbryt");
+
                 switch (choice) {
                     case 0 -> IO.println("Borttagning avbruten.");
                     case 1 -> {
@@ -143,15 +130,13 @@ public class Main {
 
         }
     }
+
     void editContact() {
         boolean running = true;
         while (running) {
             showContacts();
 
-            IO.println("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
-            IO.print("Val: ");
-            int index = scanner.nextInt();
-            scanner.nextLine();
+            int index = askChoice("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
 
             if (index == 0) {
                 running = false;
@@ -159,10 +144,7 @@ public class Main {
                 showContacts();
 
                 index--;
-                IO.println("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
-                IO.print("Val: ");
-                int option = scanner.nextInt();
-                scanner.nextLine();
+                int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
 
                 switch (option) {
                     case 0 -> {
@@ -191,5 +173,13 @@ public class Main {
                 askContinue();
             }
         }
+    }
+
+    int askChoice(String question) {
+        IO.println(question);
+        IO.print("Val: ");
+        int answer = scanner.nextInt();
+        scanner.nextLine();
+        return answer;
     }
 }
