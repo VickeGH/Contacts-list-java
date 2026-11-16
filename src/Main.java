@@ -38,6 +38,7 @@ public class Main {
 
     void showStatement(String statement){
         IO.println(statement);
+        IO.println();
         askContinue();
     }
 
@@ -67,7 +68,6 @@ public class Main {
     }
 
     void askContinue() {
-        IO.println();
         IO.print("Tryck Enter för att fortsätta...");
         scanner.nextLine();
         IO.println();
@@ -104,8 +104,7 @@ public class Main {
         String email = scanner.nextLine();
         contacts.add(new Contact(name, phone, email));
         IO.println();
-        IO.println("Kontakten är tillagd.");
-        askContinue();
+        showStatement("Kontakten är tillagd.");
     }
 
     void removeContact() {
@@ -128,8 +127,8 @@ public class Main {
                 switch (choice) {
                     case 0 -> showStatement("Borttagning avbruten.");
                     case 1 -> {
+                        showStatement("Kontakten för " + contacts.get(index).getName() + " tas bort.");
                         contacts.remove(index);
-                        showStatement("Kontakten är borttagen.");
                     }
                     default -> showStatement("Okänd kod. Borttagning avbruten.");
                 }
