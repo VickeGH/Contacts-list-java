@@ -1,3 +1,4 @@
+import models.Contact;
 import java.util.ArrayList;
 import java.util.Scanner;
 
