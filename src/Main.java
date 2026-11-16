@@ -9,8 +9,8 @@ public class Main {
     void main() {
             boolean running = true;
             while (running) {
-                clearScreen();
                 showMenu();
+
                 int choice = navigateMenu();
 
                 switch (choice) {
@@ -21,16 +21,24 @@ public class Main {
                     case 2 -> addContact();
                     case 3 -> editContact();
                     case 4 -> removeContact();
-                    case 5 -> {
-                        IO.println("Nu avslutas programmet. Hejdå!");
-                        running = false;
-                    }
+                    case 5 -> running = endProgram();
                     default -> {
-                        IO.println("Okänd kod. Vänligen försök igen.");
-                        askContinue();
+                        showMenu();
+                        showStatement("Okänd kod. Vänligen försök igen.");
                     }
                 }
             }
+    }
+
+    boolean endProgram() {
+        showMenu();
+        IO.println("Nu avslutas programmet. Hejdå!");
+        return false;
+    }
+
+    void showStatement(String statement){
+        IO.println(statement);
+        askContinue();
     }
 
     int navigateMenu() {
@@ -41,6 +49,7 @@ public class Main {
     }
 
     void showMenu() {
+        clearScreen();
         IO.println("=========== Kontaktboken ===========");
         IO.println("|| 1. Visa kontakter              ||");
         IO.println("|| 2. Lägg till ny kontakt        ||");
@@ -115,20 +124,19 @@ public class Main {
                 IO.println("Kontakten för " + contacts.get(index).getName() + " kommer tas bort.");
                 int choice = askChoice("1. Godkänn, 0. Avbryt");
 
+                showContacts();
                 switch (choice) {
-                    case 0 -> IO.println("Borttagning avbruten.");
+                    case 0 -> showStatement("Borttagning avbruten.");
                     case 1 -> {
                         contacts.remove(index);
-                        IO.println("Kontakten är borttagen.");
+                        showStatement("Kontakten är borttagen.");
                     }
-                    default -> IO.println("Okänd kod. Borttagning avbruten.");
+                    default -> showStatement("Okänd kod. Borttagning avbruten.");
                 }
-                askContinue();
             } else {
-                IO.println("Det finns ingen kontakt på plats " + index + ". Försök igen.");
-                askContinue();
+                showContacts();
+                showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
             }
-
         }
     }
 
@@ -147,11 +155,9 @@ public class Main {
                 index--;
                 int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
 
+                showContacts();
                 switch (option) {
-                    case 0 -> {
-                        IO.println("Redigering avbruten.");
-                        askContinue();
-                    }
+                    case 0 -> showStatement("Redigering avbruten.");
                     case 1 -> {
                         IO.print("Ange nytt namn: ");
                         contacts.get(index).setName(scanner.nextLine());
@@ -164,14 +170,11 @@ public class Main {
                         IO.print("Ange nytt email: ");
                         contacts.get(index).setEmail(scanner.nextLine());
                     }
-                    default -> {
-                        IO.println("Okänd kod. Redigering avbruten.");
-                        askContinue();
-                    }
+                    default -> showStatement("Okänd kod. Redigering avbruten.");
                 }
             } else {
-                IO.println("Det finns ingen kontakt på plats " + index + ". Försök igen.");
-                askContinue();
+                showContacts();
+                showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
             }
         }
     }
