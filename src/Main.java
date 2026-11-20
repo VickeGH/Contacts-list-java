@@ -11,7 +11,7 @@ public class Main {
             while (running) {
                 showMenu();
 
-                int choice = navigateMenu();
+                int choice = askChoice("Välj kod för att navigera.");
 
                 switch (choice) {
                     case 1 -> {
@@ -42,12 +42,9 @@ public class Main {
         askContinue();
     }
 
-    int navigateMenu() {
-        IO.print("Välj kod för att navigera: ");
-        int choice = scanner.nextInt();
-        scanner.nextLine();
-        return choice;
-    }
+//    int navigateMenu() {
+//        return askChoice("Välj kod för att navigera.");
+//    }
 
     void showMenu() {
         clearScreen();
