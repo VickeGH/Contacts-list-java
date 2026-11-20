@@ -84,7 +84,7 @@ public class Main {
         } else {
             int i = 1;
             for (Contact contact : contacts) {
-                IO.println(i + ". " + contact.getName() + ", " + contact.getPhone() + ", " + contact.getEmail());
+                IO.println(i + ". " + contact);
                 i++;
             }
         }
