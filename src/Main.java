@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Scanner;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import java.util.function.Predicate;
 
 public class Main {
     Path file = Path.of("contacts.json");
@@ -14,7 +15,7 @@ public class Main {
 
     Scanner scanner = new Scanner(System.in);
     ArrayList<Contact> contacts = new ArrayList<>();
-    String errorMsg;
+    String errorMsg = "";
 
     void main() {
             boolean running = true;
@@ -105,35 +106,35 @@ public class Main {
     }
 
     void addContact() {
-        showAddContact();
-        String name = readString("Namn: ");
-        while (!validateName(name)) {
-            showAddContact();
-            IO.println(errorMsg);
-            name = readString("Namn: ");
-        }
-        showAddContact();
-        String phone = readString("Tel: ");
-        while (!validatePhone(phone)) {
-            showAddContact();
-            IO.println(errorMsg);
-            phone = readString("Tel: ");
-        }
-        showAddContact();
-        String email = readString("Email: ");
-        while (!validateEmail(email)) {
-            showAddContact();
-            IO.println(errorMsg);
-            email = readString("Email: ");
-        }
+        String name = readString("Namn: ",this::showAddContact,this::validateName);
+        String phone = readString("Tel: ",this::showAddContact,this::validatePhone);
+        String email = readString("Email: ",this::showAddContact,this::validateEmail);
         contacts.add(new Contact(name, phone, email));
         IO.println();
         showStatement("Kontakten är tillagd.");
     }
 
-    String readString(String ask){
-        IO.print(ask);
-        return scanner.nextLine();
+//    String readString(String ask){
+//        IO.print(ask);
+//        return scanner.nextLine();
+//    }
+
+    void printError() {
+        if (!errorMsg.isEmpty()) {
+            IO.println(errorMsg);
+        }
+    }
+
+    String readString(String ask, Runnable showScreen, Predicate<String> validation) {
+        while (true) {
+            showScreen.run();
+            printError();
+            IO.print(ask);
+            String input = scanner.nextLine();
+            if (validation.test(input)) {
+                return input;
+            }
+        }
     }
 
     boolean validateName(String name){
@@ -141,6 +142,7 @@ public class Main {
             errorMsg = "Namnet får inte vara tomt.";
             return false;
         }
+        errorMsg = "";
         return true;
     }
     boolean validatePhone(String name){
@@ -148,6 +150,7 @@ public class Main {
             errorMsg = "Telefonnummer får inte vara tomt.";
             return false;
         }
+        errorMsg = "";
         return true;
     }
     boolean validateEmail(String name){
@@ -155,9 +158,9 @@ public class Main {
             errorMsg = "Email får inte vara tomt.";
             return false;
         }
+        errorMsg = "";
         return true;
     }
-
 
     void removeContact() {
         boolean running = true;
@@ -206,14 +209,11 @@ public class Main {
                 index--;
                 int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
 
-                showContacts();
                 switch (option) {
                     case 0 -> showStatement("Redigering avbruten.");
-                    case 1 -> {
-                        contacts.get(index).setName(readString("Ange nytt namn: "));
-                    }
-                    case 2 -> contacts.get(index).setPhone(readString("Ange nytt nummer: "));
-                    case 3 -> contacts.get(index).setEmail(readString("Ange nytt email: "));
+                    case 1 -> contacts.get(index).setName(readString("Ange nytt namn: ",this::showContacts,this::validateName));
+                    case 2 -> contacts.get(index).setPhone(readString("Ange nytt nummer: ",this::showContacts,this::validatePhone));
+                    case 3 -> contacts.get(index).setEmail(readString("Ange ny email: ",this::showContacts,this::validateEmail));
                     default -> showStatement("Okänd kod. Redigering avbruten.");
                 }
             } else {
