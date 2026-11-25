@@ -9,12 +9,12 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 public class Main {
-    Scanner scanner = new Scanner(System.in);
-    ArrayList<Contact> contacts = new ArrayList<>();
-
     Path file = Path.of("contacts.json");
     Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
+    Scanner scanner = new Scanner(System.in);
+    ArrayList<Contact> contacts = new ArrayList<>();
+    String errorMsg;
 
     void main() {
             boolean running = true;
@@ -97,21 +97,67 @@ public class Main {
         IO.println();
     }
 
-    void addContact() {
+    void showAddContact() {
         clearScreen();
-      //IO.println("=========== Kontaktboken ===========");
+        //IO.println("=========== Kontaktboken ===========");
         IO.println("======= Lägg till ny kontakt =======");
         IO.println();
-        IO.print("Namn: ");
-        String name = scanner.nextLine();
-        IO.print("Tel: ");
-        String phone = scanner.nextLine();
-        IO.print("Email: ");
-        String email = scanner.nextLine();
+    }
+
+    void addContact() {
+        showAddContact();
+        String name = readString("Namn: ");
+        while (!validateName(name)) {
+            showAddContact();
+            IO.println(errorMsg);
+            name = readString("Namn: ");
+        }
+        showAddContact();
+        String phone = readString("Tel: ");
+        while (!validatePhone(phone)) {
+            showAddContact();
+            IO.println(errorMsg);
+            phone = readString("Tel: ");
+        }
+        showAddContact();
+        String email = readString("Email: ");
+        while (!validateEmail(email)) {
+            showAddContact();
+            IO.println(errorMsg);
+            email = readString("Email: ");
+        }
         contacts.add(new Contact(name, phone, email));
         IO.println();
         showStatement("Kontakten är tillagd.");
     }
+
+    String readString(String ask){
+        IO.print(ask);
+        return scanner.nextLine();
+    }
+
+    boolean validateName(String name){
+        if (name.isBlank()) {
+            errorMsg = "Namnet får inte vara tomt.";
+            return false;
+        }
+        return true;
+    }
+    boolean validatePhone(String name){
+        if (name.isBlank()) {
+            errorMsg = "Telefonnummer får inte vara tomt.";
+            return false;
+        }
+        return true;
+    }
+    boolean validateEmail(String name){
+        if (name.isBlank()) {
+            errorMsg = "Email får inte vara tomt.";
+            return false;
+        }
+        return true;
+    }
+
 
     void removeContact() {
         boolean running = true;
@@ -164,17 +210,10 @@ public class Main {
                 switch (option) {
                     case 0 -> showStatement("Redigering avbruten.");
                     case 1 -> {
-                        IO.print("Ange nytt namn: ");
-                        contacts.get(index).setName(scanner.nextLine());
+                        contacts.get(index).setName(readString("Ange nytt namn: "));
                     }
-                    case 2 -> {
-                        IO.print("Ange nytt nummer: ");
-                        contacts.get(index).setPhone(scanner.nextLine());
-                    }
-                    case 3 -> {
-                        IO.print("Ange nytt email: ");
-                        contacts.get(index).setEmail(scanner.nextLine());
-                    }
+                    case 2 -> contacts.get(index).setPhone(readString("Ange nytt nummer: "));
+                    case 3 -> contacts.get(index).setEmail(readString("Ange nytt email: "));
                     default -> showStatement("Okänd kod. Redigering avbruten.");
                 }
             } else {
@@ -200,6 +239,7 @@ public class Main {
             IO.println("Det gick inte att spara kontaktboken. fel: " + e);
         }
     }
+
     void loadContacts() {
         if (!Files.exists(file)) {
             return;
