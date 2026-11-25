@@ -1,13 +1,25 @@
 import models.Contact;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Scanner;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 public class Main {
     Scanner scanner = new Scanner(System.in);
     ArrayList<Contact> contacts = new ArrayList<>();
 
+    Path file = Path.of("contacts.json");
+    Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+
     void main() {
             boolean running = true;
+            loadContacts();
+
             while (running) {
                 showMenu();
 
@@ -32,6 +44,7 @@ public class Main {
 
     boolean endProgram() {
         showMenu();
+        saveContacts();
         IO.println("Nu avslutas programmet. Hejdå!");
         return false;
     }
@@ -41,10 +54,6 @@ public class Main {
         IO.println();
         askContinue();
     }
-
-//    int navigateMenu() {
-//        return askChoice("Välj kod för att navigera.");
-//    }
 
     void showMenu() {
         clearScreen();
@@ -181,5 +190,29 @@ public class Main {
         int answer = scanner.nextInt();
         scanner.nextLine();
         return answer;
+    }
+
+    void saveContacts() {
+        try {
+            Files.writeString(file, gson.toJson(contacts));
+            IO.println("Kontaktboken sparades.");
+        } catch (IOException e) {
+            IO.println("Det gick inte att spara kontaktboken. fel: " + e);
+        }
+    }
+    void loadContacts() {
+        if (!Files.exists(file)) {
+            return;
+        }
+        try {
+            String text = Files.readString(file);
+            Contact[] array = gson.fromJson(text, Contact[].class);
+            for (Contact contact : array) {
+                contacts.add(contact);
+            }
+        } catch (IOException e) {
+            IO.println("Det gick inte att läsa filen");
+            askContinue();
+        }
     }
 }
