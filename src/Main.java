@@ -1,3 +1,4 @@
+import com.google.gson.JsonSyntaxException;
 import models.Contact;
 
 import java.io.IOException;
@@ -226,11 +227,15 @@ public class Main {
         try {
             String text = Files.readString(file);
             Contact[] array = gson.fromJson(text, Contact[].class);
+            if (array == null) {
+                return;
+            }
             for (Contact contact : array) {
                 contacts.add(contact);
             }
-        } catch (IOException e) {
-            IO.println("Det gick inte att läsa filen");
+        } catch (IOException | JsonSyntaxException e) {
+            clearScreen();
+            IO.println("Det gick inte att läsa befintliga kontakter.");
             askContinue();
         }
     }
