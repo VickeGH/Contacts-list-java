@@ -139,7 +139,7 @@ public class Main {
     String validateChoice(String choice) {
         // Validates choice returns error message.
         try {
-            int test = Integer.parseInt(choice.trim());
+            Integer.parseInt(choice.trim());
             return null;
         } catch (NumberFormatException e) {
             return "Ogiltig kod, endast heltal är tillåtna.";
