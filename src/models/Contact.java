@@ -20,6 +20,7 @@ public class Contact {
     // Getters and setters
 
     public void setName(String name) {
+        errorCheck(name, Contact::validateName);
         this.name = name;
     }
 
@@ -28,10 +29,12 @@ public class Contact {
     }
 
     public void setPhone(String phone) {
+        errorCheck(phone, Contact::validatePhone);
         this.phone = phone;
     }
 
     public void setEmail(String email) {
+        errorCheck(email, Contact::validateEmail);
         this.email = email;
     }
 
