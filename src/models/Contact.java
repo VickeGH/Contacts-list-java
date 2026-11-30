@@ -35,6 +35,28 @@ public class Contact {
         return email;
     }
 
+    public static String validateName(String name) {
+        // Validates name and returns error message.
+        if (name == null || name.trim().isEmpty()) {
+            return "Namnet får inte vara tomt.";
+        }
+        return null;
+    }
+    public static String validatePhone(String phone) {
+        // Validates phone number and returns error message.
+        if (phone == null || phone.trim().isEmpty()) {
+            return "Telefonnummer får inte vara tomt.";
+        }
+        return null;
+    }
+    public static String validateEmail(String email) {
+        // Validates email and returns error message.
+        if (email == null || email.trim().isEmpty()) {
+            return "Email får inte vara tomt.";
+        }
+        return null;
+    }
+
     @Override
     public String toString() {
         return name + ", " + phone + ", " + email;
