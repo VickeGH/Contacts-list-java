@@ -1,14 +1,27 @@
 package models;
 
+import java.util.function.Function;
+
 public class Contact {
     private String name;
     private String phone;
     private String email;
 
     public Contact(String name, String phone, String email) {
+        errorCheck(name, Contact::validateName);
+        errorCheck(phone, Contact::validatePhone);
+        errorCheck(email, Contact::validateEmail);
+
         this.name = name;
         this.phone = phone;
         this.email = email;
+    }
+
+    void errorCheck(String input, Function<String, String> validation) {
+        String error = validation.apply(input);
+        if (error != null) {
+            throw new IllegalArgumentException(error);
+        }
     }
 
     public void setName(String name) {
