@@ -114,24 +114,24 @@ public class Main {
         showStatement("Kontakten är tillagd.");
     }
 
-//    String readString(String ask){
-//        IO.print(ask);
-//        return scanner.nextLine();
-//    }
-
     void printError() {
         if (!errorMsg.isEmpty()) {
             IO.println(errorMsg);
         }
     }
 
-    String readString(String ask, Runnable showScreen, Predicate<String> validation) {
-        while (true) {
-            showScreen.run();
+    String readString(String prompt, Runnable showScreen, Predicate<String> validation) {
+        // Updates screen, reads and validates an input from the user in response to the prompt.
+        // Takes showScreen and validation methods as arguments, which makes this method usable
+        // both when adding and editing any of the contact information.
+        // Type Runnable is for any void method.
+        // Type Predicate<String> is for any boolean method or statement, where a String is an argument.
+        while (true) { // Example: You want to add a name when creating a new contact -
+            showScreen.run(); // showAddContact();
             printError();
-            IO.print(ask);
+            IO.print(prompt);
             String input = scanner.nextLine();
-            if (validation.test(input)) {
+            if (validation.test(input)) { // if (validateName(input)) {
                 return input;
             }
         }
