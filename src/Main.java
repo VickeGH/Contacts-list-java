@@ -230,12 +230,20 @@ public class Main {
             if (array == null) {
                 return;
             }
+            int skipped = 0;
             for (Contact contact : array) {
-                contacts.add(contact);
+                if (contact.validate() == null) {
+                    contacts.add(contact);
+                } else skipped++;
+            }
+            if (skipped != 0) {
+                clearScreen();
+                IO.println("%d av %d kontakter kunde inte läsas in.".formatted(skipped, contacts.size()));
+                askContinue();
             }
         } catch (IOException | JsonSyntaxException e) {
             clearScreen();
-            IO.println("Det gick inte att läsa befintliga kontakter.");
+            IO.println("Det gick inte att läsa befintliga kontakter: " + e.getMessage());
             askContinue();
         }
     }

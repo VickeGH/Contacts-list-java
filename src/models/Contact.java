@@ -70,6 +70,18 @@ public class Contact {
         return null;
     }
 
+    public String validate() {
+        String error = validateName(name);
+        if (error != null) {
+            return error;
+        }
+        error = validatePhone(phone);
+        if (error != null) {
+            return error;
+        }
+        return validateEmail(email);
+    }
+
     @Override
     public String toString() {
         return name + ", " + phone + ", " + email;
