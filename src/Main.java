@@ -12,12 +12,12 @@ import com.google.gson.GsonBuilder;
 import java.util.function.Function;
 
 public class Main {
-    Path file = Path.of("contacts.json");
-    Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private final Path file = Path.of("contacts.json");
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-    Scanner scanner = new Scanner(System.in);
-    ArrayList<Contact> contacts = new ArrayList<>();
-    String errorMsg;
+    private final Scanner scanner = new Scanner(System.in);
+    private final ArrayList<Contact> contacts = new ArrayList<>();
+    private String errorMsg;
 
     void main() {
             boolean running = true;
@@ -43,17 +43,12 @@ public class Main {
             }
     }
 
-    boolean endProgram() {
-        showMenu();
-        saveContacts();
-        IO.println("Nu avslutas programmet. Hejdå!");
-        return false;
-    }
+    // UI functions
 
-    void showStatement(String statement){
-        IO.println(statement);
+    void clearScreen() {
         IO.println();
-        askContinue();
+        IO.print("\u001B[H\u001B[2J");
+        IO.println();
     }
 
     void showMenu() {
@@ -68,21 +63,9 @@ public class Main {
         IO.println();
     }
 
-    void clearScreen() {
-        IO.println();
-        IO.print("\u001B[H\u001B[2J");
-        IO.println();
-    }
-
-    void askContinue() {
-        IO.print("Tryck Enter för att fortsätta...");
-        scanner.nextLine();
-        IO.println();
-    }
-
     void showContacts() {
         clearScreen();
-      //IO.println("=========== Kontaktboken ===========");
+        //IO.println("=========== Kontaktboken ===========");
         IO.println("============= Kontakter ============");
         IO.println(" index: Namn, Telefonnummer, Email  ");
         IO.println("====================================");
@@ -105,13 +88,18 @@ public class Main {
         IO.println();
     }
 
-    void addContact() {
-        String name = readValidatedInput("Namn: ",this::showAddContact,Contact::validateName);
-        String phone = readValidatedInput("Tel: ",this::showAddContact,Contact::validatePhone);
-        String email = readValidatedInput("Email: ",this::showAddContact,Contact::validateEmail);
-        contacts.add(new Contact(name, phone, email));
+    void showStatement(String statement){
+        IO.println(statement);
         IO.println();
-        showStatement("Kontakten är tillagd.");
+        askContinue();
+    }
+
+    // Input functions
+
+    void askContinue() {
+        IO.print("Tryck Enter för att fortsätta...");
+        scanner.nextLine();
+        IO.println();
     }
 
     String readText(String prompt) {
@@ -134,6 +122,62 @@ public class Main {
             errorMsg = validation.apply(input); // String errorMsg = validateName(input);
             if (errorMsg == null) {
                 return input;
+            }
+        }
+    }
+
+    int askChoice(String prompt) {
+        // Help-function to use showContacts as standard value in askChoice.
+        return askChoice(prompt, this::showContacts);
+    }
+
+    int askChoice(String prompt, Runnable showScreen) {
+        String input = readValidatedInput(prompt + "\nVal: ", showScreen, this::validateChoice);
+        return Integer.parseInt(input.trim());
+    }
+
+    String validateChoice(String choice) {
+        // Validates choice returns error message.
+        try {
+            int test = Integer.parseInt(choice.trim());
+            return null;
+        } catch (NumberFormatException e) {
+            return "Ogiltig kod, endast heltal är tillåtna.";
+        }
+    }
+
+    // CRUD functions
+
+    void addContact() {
+        String name = readValidatedInput("Namn: ",this::showAddContact,Contact::validateName);
+        String phone = readValidatedInput("Tel: ",this::showAddContact,Contact::validatePhone);
+        String email = readValidatedInput("Email: ",this::showAddContact,Contact::validateEmail);
+        contacts.add(new Contact(name, phone, email));
+        IO.println();
+        showStatement("Kontakten är tillagd.");
+    }
+
+    void editContact() {
+        boolean running = true;
+        while (running) {
+            int index = askChoice("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
+
+            if (index == 0) {
+                running = false;
+            } else if (index <= contacts.size() && index >= 1) {
+                index--;
+                int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
+
+                switch (option) {
+                    case 0 -> showStatement("Redigering avbruten.");
+                    case 1 -> contacts.get(index).setName(readValidatedInput("Ange nytt namn: ",this::showContacts,Contact::validateName));
+                    case 2 -> contacts.get(index).setPhone(readValidatedInput("Ange nytt nummer: ",this::showContacts,Contact::validatePhone));
+                    case 3 -> contacts.get(index).setEmail(readValidatedInput("Ange ny email: ",this::showContacts,Contact::validateEmail));
+                    default -> showStatement("Okänd kod. Redigering avbruten.");
+                }
+            } else {
+                showContacts();
+                showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
             }
         }
     }
@@ -166,59 +210,7 @@ public class Main {
         }
     }
 
-    void editContact() {
-        boolean running = true;
-        while (running) {
-            int index = askChoice("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
-
-            if (index == 0) {
-                running = false;
-            } else if (index <= contacts.size() && index >= 1) {
-                index--;
-                int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
-
-                switch (option) {
-                    case 0 -> showStatement("Redigering avbruten.");
-                    case 1 -> contacts.get(index).setName(readValidatedInput("Ange nytt namn: ",this::showContacts,Contact::validateName));
-                    case 2 -> contacts.get(index).setPhone(readValidatedInput("Ange nytt nummer: ",this::showContacts,Contact::validatePhone));
-                    case 3 -> contacts.get(index).setEmail(readValidatedInput("Ange ny email: ",this::showContacts,Contact::validateEmail));
-                    default -> showStatement("Okänd kod. Redigering avbruten.");
-                }
-            } else {
-                showContacts();
-                showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
-            }
-        }
-    }
-
-    int askChoice(String prompt) {
-        // Help-function to use showContacts as standard value in askChoice.
-        return askChoice(prompt, this::showContacts);
-    }
-
-    int askChoice(String prompt, Runnable showScreen) {
-        String input = readValidatedInput(prompt + "\nVal: ", showScreen, this::validateChoice);
-        return Integer.parseInt(input.trim());
-    }
-
-    String validateChoice(String choice) {
-        // Validates choice returns error message.
-        try {
-            int test = Integer.parseInt(choice.trim());
-            return null;
-        } catch (NumberFormatException e) {
-            return "Ogiltig kod, endast heltal är tillåtna.";
-        }
-    }
-
-    void saveContacts() {
-        try {
-            Files.writeString(file, gson.toJson(contacts));
-            IO.println("Kontaktboken sparades.");
-        } catch (IOException e) {
-            IO.println("Det gick inte att spara kontaktboken. fel: " + e);
-        }
-    }
+    // Save, Load and End functions
 
     void loadContacts() {
         if (!Files.exists(file)) {
@@ -246,5 +238,21 @@ public class Main {
             IO.println("Det gick inte att läsa befintliga kontakter: " + e.getMessage());
             askContinue();
         }
+    }
+
+    void saveContacts() {
+        try {
+            Files.writeString(file, gson.toJson(contacts));
+            IO.println("Kontaktboken sparades.");
+        } catch (IOException e) {
+            IO.println("Det gick inte att spara kontaktboken. fel: " + e);
+        }
+    }
+
+    boolean endProgram() {
+        showMenu();
+        saveContacts();
+        IO.println("Nu avslutas programmet. Hejdå!");
+        return false;
     }
 }

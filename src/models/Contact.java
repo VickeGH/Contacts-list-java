@@ -17,12 +17,7 @@ public class Contact {
         this.email = email;
     }
 
-    void errorCheck(String input, Function<String, String> validation) {
-        String error = validation.apply(input);
-        if (error != null) {
-            throw new IllegalArgumentException(error);
-        }
-    }
+    // Getters and setters
 
     public void setName(String name) {
         this.name = name;
@@ -36,17 +31,11 @@ public class Contact {
         this.phone = phone;
     }
 
-    public String getPhone() {
-        return phone;
-    }
-
     public void setEmail(String email) {
         this.email = email;
     }
 
-    public String getEmail() {
-        return email;
-    }
+    // Validation and error handling
 
     public static String validateName(String name) {
         // Validates name and returns error message.
@@ -55,6 +44,7 @@ public class Contact {
         }
         return null;
     }
+
     public static String validatePhone(String phone) {
         // Validates phone number and returns error message.
         if (phone == null || phone.trim().isEmpty()) {
@@ -62,6 +52,7 @@ public class Contact {
         }
         return null;
     }
+
     public static String validateEmail(String email) {
         // Validates email and returns error message.
         if (email == null || email.trim().isEmpty()) {
@@ -81,6 +72,15 @@ public class Contact {
         }
         return validateEmail(email);
     }
+
+    void errorCheck(String input, Function<String, String> validation) {
+        String error = validation.apply(input);
+        if (error != null) {
+            throw new IllegalArgumentException(error);
+        }
+    }
+
+    // Override standard string message
 
     @Override
     public String toString() {
