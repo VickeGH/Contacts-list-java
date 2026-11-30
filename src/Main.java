@@ -224,13 +224,13 @@ public class Main {
             }
             int skipped = 0;
             for (Contact contact : array) {
-                if (contact.validate() == null) {
+                if (contact != null && contact.validate() == null) {
                     contacts.add(contact);
                 } else skipped++;
             }
             if (skipped != 0) {
                 clearScreen();
-                IO.println("%d av %d kontakter kunde inte läsas in.".formatted(skipped, contacts.size()));
+                IO.println("%d av %d kontakter kunde inte läsas in.".formatted(skipped, array.length));
                 askContinue();
             }
         } catch (IOException | JsonSyntaxException e) {
