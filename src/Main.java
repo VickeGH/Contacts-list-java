@@ -18,6 +18,7 @@ public class Main {
     private final Scanner scanner = new Scanner(System.in);
     private final ArrayList<Contact> contacts = new ArrayList<>();
     private String errorMsg;
+    private int index;
 
     void main() {
             boolean running = true;
@@ -27,10 +28,7 @@ public class Main {
                 int choice = askChoice("Välj kod för att navigera.", this::showMenu);
 
                 switch (choice) {
-                    case 1 -> {
-                        showContacts();
-                        askContinue();
-                    }
+                    case 1 -> viewContacts();
                     case 2 -> addContact();
                     case 3 -> editContact();
                     case 4 -> removeContact();
@@ -58,32 +56,39 @@ public class Main {
         IO.println("|| 2. Lägg till ny kontakt        ||");
         IO.println("|| 3. Redigera befintlig kontakt  ||");
         IO.println("|| 4. Ta bort befintlig kontakt   ||");
-        IO.println("|| 5. Avsluta programmet          ||");
+        IO.println("|| 5. Spara och avsluta           ||");
         IO.println("====================================");
         IO.println();
     }
 
     void showContacts() {
         clearScreen();
-        //IO.println("=========== Kontaktboken ===========");
         IO.println("============= Kontakter ============");
-        IO.println(" index: Namn, Telefonnummer, Email  ");
-        IO.println("====================================");
         if (contacts.isEmpty()) {
             IO.println("Det finns inga kontakter.");
         } else {
             int i = 1;
             for (Contact contact : contacts) {
-                IO.println(i + ". " + contact);
+                IO.println(i + ". " + contact.getName());
                 i++;
             }
         }
         IO.println();
     }
 
-    void showAddContact() {
+    void showContact() {
         clearScreen();
         //IO.println("=========== Kontaktboken ===========");
+        IO.println("============== Kontakt =============");
+        IO.println("Namn: " + contacts.get(index-1).getName());
+        IO.println("Tel: " + contacts.get(index-1).getPhone());
+        IO.println("Email: " + contacts.get(index-1).getEmail());
+        IO.println();
+//        IO.println("====================================");
+    }
+
+    void showAddContact() {
+        clearScreen();
         IO.println("======= Lägg till ny kontakt =======");
         IO.println();
     }
@@ -116,7 +121,7 @@ public class Main {
         while (true) { // Example: You want to add a name when creating a new contact -
             showScreen.run(); // showAddContact();
             if (errorMsg != null){
-                IO.println(errorMsg); // displays error message before prompt if validation fails
+                IO.println(errorMsg + "\n"); // displays error message before prompt if validation fails
             }
             String input = readText(prompt);
             errorMsg = validation.apply(input); // String errorMsg = validateName(input);
@@ -148,6 +153,28 @@ public class Main {
 
     // CRUD functions
 
+    void viewContacts() {
+        if (contacts.isEmpty()) {
+            showContacts();
+            askContinue();
+        } else {
+            boolean running = true;
+            while (running) {
+                index = askChoice("Ange kontaktens index för att visa alla detaljer, eller 0 för att gå tillbaka.");
+
+                if (index == 0) {
+                    running = false;
+                } else if (index <= contacts.size() && index >= 1) {
+                    showContact();
+                    askContinue();
+                } else {
+                    showContacts();
+                    showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
+                }
+            }
+        }
+    }
+
     void addContact() {
         String name = readValidatedInput("Namn: ",this::showAddContact,Contact::validateName);
         String phone = readValidatedInput("Tel: ",this::showAddContact,Contact::validatePhone);
@@ -160,20 +187,29 @@ public class Main {
     void editContact() {
         boolean running = true;
         while (running) {
-            int index = askChoice("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
+            index = askChoice("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
 
             if (index == 0) {
                 running = false;
             } else if (index <= contacts.size() && index >= 1) {
-                index--;
-                int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Avbryt)");
+                boolean running2 = true;
+                while (running2) {
+                    int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Gå tillbaka)",
+                            this::showContact);
 
-                switch (option) {
-                    case 0 -> showStatement("Redigering avbruten.");
-                    case 1 -> contacts.get(index).setName(readValidatedInput("Ange nytt namn: ",this::showContacts,Contact::validateName));
-                    case 2 -> contacts.get(index).setPhone(readValidatedInput("Ange nytt nummer: ",this::showContacts,Contact::validatePhone));
-                    case 3 -> contacts.get(index).setEmail(readValidatedInput("Ange ny email: ",this::showContacts,Contact::validateEmail));
-                    default -> showStatement("Okänd kod. Redigering avbruten.");
+                    switch (option) {
+                        case 0 -> running2 = false;
+                        case 1 -> contacts.get(index - 1).setName(readValidatedInput("Ange nytt namn: ",
+                                        this::showContact, Contact::validateName));
+                        case 2 -> contacts.get(index - 1).setPhone(readValidatedInput("Ange nytt nummer: ",
+                                        this::showContact, Contact::validatePhone));
+                        case 3 -> contacts.get(index - 1).setEmail(readValidatedInput("Ange ny email: ",
+                                        this::showContact, Contact::validateEmail));
+                        default -> {
+                            showContact();
+                            showStatement("Okänd kod. Vänligen försök igen.");
+                        }
+                    }
                 }
             } else {
                 showContacts();
@@ -185,23 +221,25 @@ public class Main {
     void removeContact() {
         boolean running = true;
         while (running) {
-            int index = askChoice("Ange kontaktens index för att ta bort den, eller 0 för att gå tillbaka.");
+            index = askChoice("Ange kontaktens index för att ta bort den, eller 0 för att gå tillbaka.");
 
             if (index == 0) {
                 running = false;
             } else if (index <= contacts.size() && index >= 1) {
-                index--;
-                int choice = askChoice("Kontakten för " + contacts.get(index).getName() + " kommer tas bort." +
-                        "\n1. Godkänn, 0. Avbryt");
+                boolean running2 = true;
+                while (running2) {
+                    int choice = askChoice("Kontakten för " + contacts.get(index - 1).getName() +
+                            " kommer tas bort.\n1. Godkänn, 0. Avbryt", this::showContact);
 
-                showContacts();
-                switch (choice) {
-                    case 0 -> showStatement("Borttagning avbruten.");
-                    case 1 -> {
-                        showStatement("Kontakten för " + contacts.get(index).getName() + " tas bort.");
-                        contacts.remove(index);
+                    showContact();
+                    switch (choice) {
+                        case 0 -> running2 = false;
+                        case 1 -> {
+                            showStatement("Kontakten för " + contacts.get(index - 1).getName() + " tas bort.");
+                            contacts.remove(index - 1);
+                        }
+                        default -> showStatement("Okänd kod. Försök igen.");
                     }
-                    default -> showStatement("Okänd kod. Borttagning avbruten.");
                 }
             } else {
                 showContacts();
