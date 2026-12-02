@@ -90,11 +90,4 @@ public class Contact {
             throw new IllegalArgumentException(error);
         }
     }
-
-    // Override standard string message
-
-    @Override
-    public String toString() {
-        return name + ", " + phone + ", " + email;
-    }
 }
