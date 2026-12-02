@@ -11,7 +11,6 @@ public class Contact {
         errorCheck(name, Contact::validateName);
         errorCheck(phone, Contact::validatePhone);
         errorCheck(email, Contact::validateEmail);
-
         this.name = name;
         this.phone = phone;
         this.email = email;
@@ -61,6 +60,9 @@ public class Contact {
         if (phone == null || phone.trim().isEmpty()) {
             return "Telefonnummer får inte vara tomt.";
         }
+        if (!phone.trim().matches("^\\+?[0-9]+(?:-[0-9]+)?$")) {
+            return "Ogiligt telefonnummer. Endast landskod, siffror och ett - är tillåtet.";
+        }
         return null;
     }
 
@@ -69,10 +71,17 @@ public class Contact {
         if (email == null || email.trim().isEmpty()) {
             return "Email får inte vara tomt.";
         }
+        if (!email.trim().matches("^[A-Za-z0-9._@-]+$")) {
+            return "Ogiltigt tecken. Endast A-z, 0-9, ., _, -, och @ är tillåtna";
+        }
+        if (!email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) { // Checks email structure
+            return "Ogiltig email struktur. Ex. namn@example.se";
+        }
         return null;
     }
 
     public String validate() {
+        // Help-function to validate the whole object.
         String error = validateName(name);
         if (error != null) {
             return error;
@@ -85,6 +94,7 @@ public class Contact {
     }
 
     void errorCheck(String input, Function<String, String> validation) {
+        // Used to fool-proof constructor and setters against unvalidated inputs.
         String error = validation.apply(input);
         if (error != null) {
             throw new IllegalArgumentException(error);
