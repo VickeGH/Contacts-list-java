@@ -19,13 +19,21 @@ public class Contact {
 
     // Getters and setters
 
+    public String getName() {
+        return name;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
     public void setName(String name) {
         errorCheck(name, Contact::validateName);
         this.name = name;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public void setPhone(String phone) {
