@@ -1,15 +1,14 @@
-import com.google.gson.JsonSyntaxException;
 import models.Contact;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.function.Function;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-
-import java.util.function.Function;
+import com.google.gson.JsonSyntaxException;
 
 public class Main {
     private final Path file = Path.of("contacts.json");
@@ -78,13 +77,11 @@ public class Main {
 
     void showContact() {
         clearScreen();
-        //IO.println("=========== Kontaktboken ===========");
         IO.println("============== Kontakt =============");
         IO.println("Namn: " + contacts.get(index-1).getName());
         IO.println("Tel: " + contacts.get(index-1).getPhone());
         IO.println("Email: " + contacts.get(index-1).getEmail());
         IO.println();
-//        IO.println("====================================");
     }
 
     void showAddContact() {
@@ -151,7 +148,7 @@ public class Main {
         }
     }
 
-    // CRUD functions
+    // program functions
 
     void viewContacts() {
         if (contacts.isEmpty()) {
@@ -247,8 +244,6 @@ public class Main {
             }
         }
     }
-
-    // Save, Load and End functions
 
     void loadContacts() {
         if (!Files.exists(file)) {
