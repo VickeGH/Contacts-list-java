@@ -22,10 +22,8 @@ public class Main {
     void main() {
             boolean running = true;
             loadContacts();
-
             while (running) {
                 int choice = askChoice("Välj kod för att navigera.", this::showMenu);
-
                 switch (choice) {
                     case 1 -> viewContacts();
                     case 2 -> addContact();
@@ -123,7 +121,7 @@ public class Main {
             String input = readText(prompt);
             errorMsg = validation.apply(input); // String errorMsg = validateName(input);
             if (errorMsg == null) {
-                return input;
+                return input.trim();
             }
         }
     }
@@ -135,7 +133,7 @@ public class Main {
 
     int askChoice(String prompt, Runnable showScreen) {
         String input = readValidatedInput(prompt + "\nVal: ", showScreen, this::validateChoice);
-        return Integer.parseInt(input.trim());
+        return Integer.parseInt(input);
     }
 
     String validateChoice(String choice) {
@@ -155,16 +153,14 @@ public class Main {
             showContacts();
             askContinue();
         } else {
-            boolean running = true;
-            while (running) {
+            while (true) {
                 index = askChoice("Ange kontaktens index för att visa alla detaljer, eller 0 för att gå tillbaka.");
-
-                if (index == 0) {
-                    running = false;
-                } else if (index <= contacts.size() && index >= 1) {
+                if (index == 0) { // 0 = close loop
+                    return;
+                } else if (index <= contacts.size() && index >= 1) { // real index -> show selected contact
                     showContact();
                     askContinue();
-                } else {
+                } else { // bad index -> try again
                     showContacts();
                     showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
                 }
@@ -177,25 +173,23 @@ public class Main {
         String phone = readValidatedInput("Tel: ",this::showAddContact,Contact::validatePhone);
         String email = readValidatedInput("Email: ",this::showAddContact,Contact::validateEmail);
         contacts.add(new Contact(name, phone, email));
-        IO.println();
+        index = contacts.size(); // selects the most recent contact
+        showContact();
         showStatement("Kontakten är tillagd.");
     }
 
     void editContact() {
-        boolean running = true;
-        while (running) {
+        while (true) {
             index = askChoice("Ange kontaktens index för att redigera, eller 0 för att gå tillbaka.");
-
-            if (index == 0) {
-                running = false;
-            } else if (index <= contacts.size() && index >= 1) {
-                boolean running2 = true;
-                while (running2) {
+            if (index == 0) { // 0 = close loop
+                return;
+            } else if (index <= contacts.size() && index >= 1) { // real index -> next options (new loop)
+                boolean running = true;
+                while (running) {
                     int option = askChoice("Vill du redigera; 1. Namn, 2: Telefon, 3: Email? (0: Gå tillbaka)",
                             this::showContact);
-
                     switch (option) {
-                        case 0 -> running2 = false;
+                        case 0 -> running = false;
                         case 1 -> contacts.get(index - 1).setName(readValidatedInput("Ange nytt namn: ",
                                         this::showContact, Contact::validateName));
                         case 2 -> contacts.get(index - 1).setPhone(readValidatedInput("Ange nytt nummer: ",
@@ -208,7 +202,7 @@ public class Main {
                         }
                     }
                 }
-            } else {
+            } else { // bad index -> try again
                 showContacts();
                 showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
             }
@@ -216,21 +210,18 @@ public class Main {
     }
 
     void removeContact() {
-        boolean running = true;
-        while (running) {
+        while (true) {
             index = askChoice("Ange kontaktens index för att ta bort den, eller 0 för att gå tillbaka.");
-
-            if (index == 0) {
-                running = false;
-            } else if (index <= contacts.size() && index >= 1) {
-                boolean running2 = true;
-                while (running2) {
+            if (index == 0) { // 0 = close loop
+                return;
+            } else if (index <= contacts.size() && index >= 1) { // real index -> next options (new loop)
+                boolean running = true;
+                while (running) {
                     int choice = askChoice("Kontakten för " + contacts.get(index - 1).getName() +
                             " kommer tas bort.\n1. Godkänn, 0. Avbryt", this::showContact);
-
                     showContact();
                     switch (choice) {
-                        case 0 -> running2 = false;
+                        case 0 -> running = false;
                         case 1 -> {
                             showStatement("Kontakten för " + contacts.get(index - 1).getName() + " tas bort.");
                             contacts.remove(index - 1);
@@ -238,7 +229,7 @@ public class Main {
                         default -> showStatement("Okänd kod. Försök igen.");
                     }
                 }
-            } else {
+            } else { // bad index -> try again
                 showContacts();
                 showStatement("Det finns ingen kontakt på plats " + index + ". Försök igen.");
             }
@@ -255,13 +246,13 @@ public class Main {
             if (array == null) {
                 return;
             }
-            int skipped = 0;
+            int skipped = 0; // used to count how many contacts could not load.
             for (Contact contact : array) {
                 if (contact != null && contact.validate() == null) {
                     contacts.add(contact);
                 } else skipped++;
             }
-            if (skipped != 0) {
+            if (skipped != 0) { // displays how many contacts could not load.
                 clearScreen();
                 IO.println("%d av %d kontakter kunde inte läsas in.".formatted(skipped, array.length));
                 askContinue();
